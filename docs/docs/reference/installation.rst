@@ -1,8 +1,9 @@
 Installation
 ============
 
-Isso is distributed as the ``isso`` binary (a Rust rewrite of the original
-Python server, wire-compatible with the upstream SQLite schema and JSON API).
+Isso is distributed as the ``isso`` binary. This is a friendly fork of the
+`original Isso <https://github.com/isso-comments/isso>`_ that ports the Python
+server to Rust; it is compatible with the upstream SQLite schema and JSON API.
 There are three ways to run it: a pre-built Docker image, building from
 source, or a pre-built distribution package.
 
@@ -27,8 +28,8 @@ Get a fresh checkout:
 
 .. code-block:: console
 
-    $ git clone https://github.com/isso-comments/isso.git
-    $ cd isso/
+    $ git clone https://github.com/jelmer/isso-rs.git
+    $ cd isso-rs/
 
 Build the JavaScript bundles:
 
@@ -71,13 +72,12 @@ The container's ``ENTRYPOINT`` is ``/usr/local/bin/isso -c /config/isso.cfg``,
 so any extra flags you want to pass (``import``, ``-c /config/other.cfg``
 for multi-site, etc.) go after the image name.
 
-Upstream Python-port Docker images
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Upstream Docker images
+^^^^^^^^^^^^^^^^^^^^^^
 
 The upstream Python project publishes Docker images at
-``ghcr.io/isso-comments/isso``. Those images run the Python server — the
-Rust port's image is built from this repository's ``Dockerfile`` and must
-be tagged and hosted separately.
+``ghcr.io/isso-comments/isso``. Those images run the Python server. Images of
+the Rust port are published separately, at ``ghcr.io/jelmer/isso-rs``.
 
 .. _init-scripts:
 

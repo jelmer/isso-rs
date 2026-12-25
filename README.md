@@ -1,20 +1,32 @@
 # Isso – a commenting server similar to Disqus
 
-Isso – *Ich schrei sonst* – is a lightweight commenting server. This
-repository is a Rust reimplementation of the original
-[Python project](https://github.com/isso-comments/isso); the server binary
-is `isso`, the SQLite database format is unchanged, and the JSON HTTP
-API and JavaScript frontend remain compatible with the Python server.
+Isso – *Ich schrei sonst* – is a lightweight commenting server.
+
+This repository is a friendly fork of
+[isso-comments/isso](https://github.com/isso-comments/isso) that ports the
+Python server to Rust. The server binary is still called `isso`, and it
+currently uses the same SQLite database format, JSON HTTP API and JavaScript
+frontend as the Python server.
 
 - Crate: [`isso` on crates.io](https://crates.io/crates/isso)
 - Repository: [github.com/jelmer/isso-rs](https://github.com/jelmer/isso-rs)
+- Upstream: [github.com/isso-comments/isso](https://github.com/isso-comments/isso)
+
+## Relationship to upstream
+
+The fork shares its git history with upstream Isso, and most of the design,
+the JavaScript client and the documentation are the work of Martin
+Zimmermann and the [Isso contributors](CONTRIBUTORS.md).
+
+Version numbers are independent of upstream's; the Rust port started again
+at 0.1.0, based on upstream 0.14.0.
 
 ## Features
 
 - **Comments written in Markdown**, with XSS-safe HTML rendering (ammonia-
   based sanitiser).
 - **SQLite backend** with the same schema the Python server uses — this
-  branch can open a DB written by the Python server, and vice-versa.
+  fork can open a DB written by the Python server, and vice-versa.
 - **Disqus / WordPress / generic-JSON importers** (`isso import`).
 - **Admin UI** served from the same binary.
 - **Configurable JS client** — the `static/js/` tree is unchanged from the
