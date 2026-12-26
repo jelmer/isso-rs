@@ -16,13 +16,10 @@ anyone who donates their time and effort to the project.*
 Report issues
 -------------
 
-You are welcome report issues at the
-`GitHub Issue tracker <https://github.com/isso-comments/isso/issues>`_.
-
-If you need help or want to request a feature, please `open a discussion`__
-instead. For more ways to get in contact, see the :doc:`/community` page.
-
-.. __: https://github.com/isso-comments/isso/discussions
+This is a friendly fork of Isso that ports the Python server to Rust. You are
+welcome to report issues with it at the
+`isso-rs issue tracker <https://github.com/jelmer/isso-rs/issues>`_. You can also
+use it to ask for help or request a feature.
 
 Here are a few general rules to keep in mind when reporting issues:
 
@@ -50,8 +47,8 @@ reference and open a Pull Request.
 You may notice some "weird" newlines in translations -- that's the separator
 for pluralforms_ in the templating engine.
 
-.. __: https://github.com/isso-comments/isso/blob/master/isso/js/app/i18n/en.js
-.. __: https://github.com/isso-comments/isso/blob/master/isso/js/app/i18n/
+.. __: https://github.com/jelmer/isso-rs/blob/master/static/js/app/i18n/en.js
+.. __: https://github.com/jelmer/isso-rs/tree/master/static/js/app/i18n/
 .. _pluralforms: http://docs.translatehouse.org/projects/localization-guide/en/latest/l10n/pluralforms.html?id=l10n/pluralforms
 
 .. _contribute-docs:
@@ -189,29 +186,8 @@ What is currently needed?
 
 - **Improvements of test coverage** - really important for the project to move
   forward!
-- Look at `open issues with label "needs-contributor"`__
-- Look at `open issues with label "good-first-issue"`__
-- Look at `open issues with label "needs-decision"`__ and chime in with your
-  well thought-out opinion
-- Look at `milestones`__ - the next release of Isso will be version 0.13, and
-  you can help by looking for open issues and PRs that
-  `contribute to 0.13 <https://github.com/isso-comments/isso/milestone/5>`_
 - Nicer automated testing, via docker or GH actions, of most of the available
   setup options (fastcgi/proxy configs, docker, apachge/nginx, ...)
-
-@posativ's wishlist:
-
-- `Admin Web Interface <https://github.com/isso-comments/isso/issues/10>`_ –
-  administration via email is cumbersome with a high amount of comments. A
-  administration web interface should include the ability to:
-
-  - Delete or activate comments matching a filter (e.g. name, email, ip address)
-  - Close threads and remove threads completely
-
-.. __: https://github.com/isso-comments/isso/labels/needs-contributor
-.. __: https://github.com/isso-comments/isso/labels/good-first-issue
-.. __: https://github.com/isso-comments/isso/labels/needs-decision
-.. __: https://github.com/isso-comments/isso/milestones
 
 Regarding fancy new CI tools
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^

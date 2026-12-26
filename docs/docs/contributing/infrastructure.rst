@@ -9,6 +9,16 @@ infrastructure is now largely community-owned.
 This page documents the parts that make up the project and who is responsible
 for them, in order for new or potential maintainers to get a better overview.
 
+.. note::
+
+   This page describes the infrastructure of the upstream project. The Rust port
+   is a friendly fork that is developed at `jelmer/isso-rs`_, and is released to
+   `crates.io`_ and as a `docker image`__.
+
+.. _jelmer/isso-rs: https://github.com/jelmer/isso-rs
+.. _crates.io: https://crates.io/crates/isso
+.. __: https://github.com/jelmer/isso-rs/pkgs/container/isso-rs
+
 .. attention::
 
    We realize that many of our processes could use an overhaul and would

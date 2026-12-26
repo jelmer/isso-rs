@@ -8,15 +8,10 @@ Community
 Getting in contact
 ------------------
 
-The main place of interaction for the Isso community is the
-`GitHub issue tracker <https://github.com/isso-comments/isso/issues>`_.
-
-A few people - including some of the lead developers and maintainers -
-sometimes participate in the ``#isso`` channel, which you can join via IRC on
-`Libera.Chat <https://libera.chat/>`_.
-
-You may also ask questions or suggest improvements on
-`GitHub Discussions <https://github.com/isso-comments/isso/discussions>`_.
+This is a friendly fork of `Isso <https://github.com/isso-comments/isso>`_ that
+ports the Python server to Rust. To report issues, ask questions or suggest
+improvements, use the
+`isso-rs issue tracker <https://github.com/jelmer/isso-rs/issues>`_.
 
 .. _scripts-and-helpers:
 
@@ -126,10 +121,7 @@ Some popular options are:
 
    This section of the Isso documentation is incomplete. Please help by expanding it.
 
-   Click the ``Edit on GitHub`` button in the top right corner and read the
-   GitHub Issue named
-   `Improve & Expand Documentation <https://github.com/isso-comments/isso/issues/797>`_
-   for further information.
+   Click the ``Edit on GitHub`` button in the top right corner.
 
    **What's missing?**
 

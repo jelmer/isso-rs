@@ -29,6 +29,11 @@ Isso is a lightweight commenting server similar to Disqus. It allows anonymous
 comments, maintains identity and is simple to administrate. It uses JavaScript
 and cross-origin resource sharing for easy integration into (static) websites.
 
+This documentation covers `isso-rs <https://github.com/jelmer/isso-rs>`_, a
+friendly fork of `the original Isso <https://github.com/isso-comments/isso>`_
+that ports the Python server to Rust. It uses the same configuration file,
+database format, HTTP API and JavaScript client.
+
 What's wrong with Disqus?
 -------------------------
 

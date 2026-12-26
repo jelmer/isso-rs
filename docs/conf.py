@@ -205,8 +205,8 @@ htmlhelp_basename = "Issodoc"
 
 html_context = {
     "display_github": True,
-    "github_user": "posativ",
-    "github_repo": "isso",
+    "github_user": "jelmer",
+    "github_repo": "isso-rs",
     "github_version": "master/docs/",
 }
 
