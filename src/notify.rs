@@ -32,7 +32,7 @@ use sqlx::SqlitePool;
 
 use crate::config::{Config, Smtp, Webhook};
 use crate::db::comments::{self as cmt, Comment};
-use crate::db::threads::Thread;
+use crate::db::threads::{self, Thread};
 use crate::signer::Signer;
 
 /// Event routing. The HTTP handlers call into these three entry points
@@ -275,8 +275,9 @@ fn format_admin_body(base: &str, thread: &Thread, comment: &Comment, signer: &Si
         out.push_str(&format!("IP address: {remote}\n"));
     }
     out.push_str(&format!(
-        "Link to comment: {base}{}#isso-{}\n\n---\n",
-        thread.uri, comment.id
+        "Link to comment: {}#isso-{}\n\n---\n",
+        threads::link(base, &thread.uri),
+        comment.id
     ));
     let key = signer
         .sign(&comment.id)
@@ -312,8 +313,9 @@ fn format_reply_body(
     out.push_str(&comment.text);
     out.push_str("\n\n");
     out.push_str(&format!(
-        "Link to comment: {base}{}#isso-{}\n\n---\n",
-        thread.uri, comment.id
+        "Link to comment: {}#isso-{}\n\n---\n",
+        threads::link(base, &thread.uri),
+        comment.id
     ));
     out.push_str(&format!(
         "Unsubscribe from this conversation: {}\n",
@@ -539,6 +541,26 @@ mod tests {
         );
         assert!(body.contains("Delete comment: https://comments.example.com/id/42/delete/"));
         assert!(body.contains("Activate comment: https://comments.example.com/id/42/activate/"));
+    }
+
+    #[test]
+    fn comment_links_cannot_change_host() {
+        let signer = signer_for_tests();
+        let thread = Thread {
+            uri: ".evil.example/x".into(),
+            ..sample_thread()
+        };
+        let comment = sample_comment();
+        let base = "https://c.example";
+        let admin = format_admin_body(base, &thread, &comment, &signer);
+        let reply = format_reply_body(base, &thread, &comment, &comment, "a@b.com", &signer);
+        for body in [admin, reply] {
+            let link = body.lines().find(|l| l.starts_with("Link to comment: "));
+            assert_eq!(
+                link,
+                Some("Link to comment: https://c.example/.evil.example/x#isso-42")
+            );
+        }
     }
 
     #[test]

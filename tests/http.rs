@@ -1389,3 +1389,137 @@ async fn login_form_posts_under_proxy_prefix() {
         "https://example.com/isso/login/"
     );
 }
+
+async fn insert_thread_with_comment(state: &AppState, uri: &str) {
+    sqlx::query("INSERT INTO threads (id, uri, title) VALUES (1, ?, 'T')")
+        .bind(uri)
+        .execute(&state.db)
+        .await
+        .unwrap();
+    sqlx::query(
+        "INSERT INTO comments (tid, parent, created, mode, remote_addr, text, voters, notification) \
+         VALUES (1, NULL, 1.0, 1, '127.0.0.0', 'x', zeroblob(256), 0)",
+    )
+    .execute(&state.db)
+    .await
+    .unwrap();
+}
+
+async fn get_page(state: &AppState, uri: &str, cookie: &str) -> String {
+    let resp = router(state.clone())
+        .oneshot(
+            Request::builder()
+                .uri(uri)
+                .header(header::HOST, "comments.example.com")
+                .header(header::COOKIE, cookie)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
+    assert_eq!(resp.status(), StatusCode::OK);
+    String::from_utf8(body_bytes(resp).await).unwrap()
+}
+
+/// The thread link's `href` in the admin listing, with entities decoded.
+fn admin_thread_href(page: &str) -> String {
+    scraper::Html::parse_document(page)
+        .select(&scraper::Selector::parse(".thread-title a, .isso-comment-header div a").unwrap())
+        .next()
+        .expect("thread link")
+        .value()
+        .attr("href")
+        .expect("href")
+        .to_string()
+}
+
+#[tokio::test]
+async fn admin_thread_links_stay_on_the_site() {
+    for (uri, expected) in [
+        ("/post", "https://blog.example/post"),
+        ("my-id", "https://blog.example/my-id"),
+        (
+            "javascript:alert(1)",
+            "https://blog.example/javascript:alert(1)",
+        ),
+        (".evil.example/x", "https://blog.example/.evil.example/x"),
+    ] {
+        let mut state = test_state().await;
+        state.config = Arc::new({
+            let mut c = (*state.config).clone();
+            c.admin.enabled = true;
+            c.general.hosts = vec!["https://blog.example/".into()];
+            c
+        });
+        insert_thread_with_comment(&state, uri).await;
+        let session = state
+            .signer
+            .sign(&serde_json::json!({"logged": true}))
+            .unwrap();
+        let cookie = format!("admin-session={session}");
+        for page in ["/admin/?mode=1", "/admin/?mode=1&order_by=tid"] {
+            let body = get_page(&state, page, &cookie).await;
+            assert_eq!(admin_thread_href(&body), expected, "{page}");
+        }
+    }
+}
+
+#[tokio::test]
+async fn moderate_redirect_cannot_change_host() {
+    let state = test_state().await;
+    insert_thread_with_comment(&state, ".evil.example/x").await;
+    let key = state.signer.sign(&1_i64).unwrap();
+    let body = get_page(&state, &format!("/id/1/activate/{key}"), "").await;
+    let link = body
+        .split_once("window.location.href = \"")
+        .and_then(|(_, rest)| rest.split_once('"'))
+        .map(|(link, _)| link);
+    assert_eq!(
+        link,
+        Some("http://comments.example.com/.evil.example/x#isso-1")
+    );
+}
+
+#[tokio::test]
+async fn feed_links_cannot_change_host() {
+    let mut state = test_state().await;
+    state.config = Arc::new({
+        let mut c = (*state.config).clone();
+        c.rss.base = "https://blog.example".into();
+        c
+    });
+    insert_thread_with_comment(&state, ".evil.example/x").await;
+    let body = get_page(&state, "/feed?uri=.evil.example/x", "").await;
+    let link = body
+        .split_once("<link href=\"")
+        .and_then(|(_, rest)| rest.split_once('"'))
+        .map(|(link, _)| link);
+    assert_eq!(link, Some("https://blog.example/.evil.example/x#isso-1"));
+}
+
+#[tokio::test]
+async fn post_new_rejects_script_uris() {
+    for (uri, expected) in [
+        ("javascript:alert(1)", StatusCode::BAD_REQUEST),
+        ("%20JaVa%09Script:alert(1)", StatusCode::BAD_REQUEST),
+        ("data:text/html,x", StatusCode::BAD_REQUEST),
+        ("vbscript:x", StatusCode::BAD_REQUEST),
+        ("/javascript:x", StatusCode::CREATED),
+        ("my-id", StatusCode::CREATED),
+        ("post:12", StatusCode::CREATED),
+    ] {
+        let state = test_state().await;
+        let resp = router(state)
+            .oneshot(
+                Request::builder()
+                    .method("POST")
+                    .uri(format!("/new?uri={uri}"))
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(r#"{"text": "hello", "title": "T"}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), expected, "{uri}");
+    }
+}

@@ -51,3 +51,40 @@ pub async fn new_thread(pool: &SqlitePool, uri: &str, title: Option<&str>) -> sq
         .await?
         .ok_or_else(|| sqlx::Error::Protocol("thread missing after insert".into()))
 }
+
+/// Absolute URL of the thread `uri` below `base`.
+///
+/// Anonymous users choose the URI when they create a thread and it doesn't
+/// need to start with a slash, so it must never be able to supply the scheme
+/// or extend the host name.
+pub fn link(base: &str, uri: &str) -> String {
+    let base = base.trim_end_matches('/');
+    let separator = if uri.starts_with('/') { "" } else { "/" };
+    format!("{base}{separator}{uri}")
+}
+
+/// Whether browsers would run `uri` as a script or inline document when used
+/// as a link. Other schemes are allowed since thread ids like `post:12` are
+/// valid.
+pub fn is_script_uri(uri: &str) -> bool {
+    url::Url::parse(uri).is_ok_and(|u| matches!(u.scheme(), "javascript" | "data" | "vbscript"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn link_keeps_scheme_and_host_of_base() {
+        let base = "https://a.example";
+        for (uri, expected) in [
+            ("/post", "https://a.example/post"),
+            ("my-id", "https://a.example/my-id"),
+            (".b.example/", "https://a.example/.b.example/"),
+            ("@b.example/", "https://a.example/@b.example/"),
+        ] {
+            assert_eq!(link(base, uri), expected);
+            assert_eq!(link(&format!("{base}/"), uri), expected);
+        }
+    }
+}
