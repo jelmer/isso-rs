@@ -128,11 +128,7 @@ fn join_host_uri(host: &str, uri: &str) -> Option<String> {
     if host.is_empty() {
         return None;
     }
-    if uri.starts_with('/') {
-        Some(format!("{host}{uri}"))
-    } else {
-        Some(format!("{host}/{uri}"))
-    }
+    Some(crate::db::threads::link(host, uri))
 }
 
 /// Parse `body` as HTML and extract the thread title, following the Python

@@ -427,6 +427,10 @@ pub async fn new_comment(
         }
     });
 
+    if threads::is_script_uri(&q.uri) {
+        return Err(ApiError::BadRequest("invalid thread uri".into()));
+    }
+
     // Ensure a thread row exists. Clients that can set `data-title` on the
     // `#isso-thread` element (isso.js does this automatically when the
     // attribute is present) short-circuit the HTTP fetch by sending the
@@ -973,9 +977,8 @@ pub async fn moderate_get(
         .await?
         .ok_or(ApiError::NotFound)?;
     let link = format!(
-        "{}{}#isso-{}",
-        public_endpoint(&state, &headers),
-        thread.uri,
+        "{}#isso-{}",
+        threads::link(&public_endpoint(&state, &headers), &thread.uri),
         item.id
     );
     // Build an HTML page that POSTs back to the same URL after user
@@ -1187,6 +1190,7 @@ pub async fn feed(
         offset: 0,
     };
     let comments = cmt::fetch(&state.db, &params).await?;
+    let thread_link = xml_escape(&threads::link(base, &q.uri));
 
     let mut xml = String::new();
     xml.push_str("<?xml version=\"1.0\" encoding=\"utf-8\"?>\n");
@@ -1225,9 +1229,7 @@ pub async fn feed(
             xml.push_str("</name></author>\n");
         }
         xml.push_str(&format!(
-            "    <link href=\"{base}{uri}#isso-{cid}\"/>\n",
-            base = xml_escape(base),
-            uri = xml_escape(&q.uri),
+            "    <link href=\"{thread_link}#isso-{cid}\"/>\n",
             cid = c.id
         ));
         xml.push_str("    <content type=\"html\">");
@@ -1236,11 +1238,9 @@ pub async fn feed(
         if let Some(parent_id) = c.parent {
             xml.push_str(&format!(
                 "    <thr:in-reply-to ref=\"tag:{hostname},2018:/isso/{tid}/{pid}\" \
-                 href=\"{base}{uri}#isso-{pid}\"/>\n",
+                 href=\"{thread_link}#isso-{pid}\"/>\n",
                 tid = c.tid,
                 pid = parent_id,
-                base = xml_escape(base),
-                uri = xml_escape(&q.uri),
             ));
         }
         xml.push_str("  </entry>\n");
@@ -1491,6 +1491,11 @@ pub async fn admin(
         Err(e) => return ApiError::from(e).into_response(),
     };
 
+    let hosts = &state.config.general.hosts;
+    let site = hosts
+        .first()
+        .cloned()
+        .unwrap_or_else(|| public_endpoint(&state, &headers));
     let comments_ctx: Vec<Value> = rows
         .iter()
         .map(|row| {
@@ -1504,6 +1509,7 @@ pub async fn admin(
                 "tid": c.tid,
                 "title": row.title,
                 "uri": row.uri,
+                "link": threads::link(&site, &row.uri),
                 "parent": c.parent,
                 "created": c.created,
                 "modified": c.modified,

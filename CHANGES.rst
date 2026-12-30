@@ -1,6 +1,17 @@
 Changelog for Isso
 ==================
 
+Unreleased
+----------
+
+- Fix stored XSS in the admin interface: the URI of a thread, which
+  anonymous commenters can choose, was used as a link as-is, so it could
+  be a ``javascript:`` URL. ``POST /new`` now also rejects such URIs.
+  (jelmer)
+- Prevent thread URIs that don't start with a slash from changing the
+  host name in the moderation redirect, notification emails and Atom
+  feed. (jelmer)
+
 0.1.3 (2026-10-22)
 ------------------
 
